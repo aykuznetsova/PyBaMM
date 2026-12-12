@@ -5,9 +5,10 @@
 import numpy as np
 
 import pybamm
+from pybamm.type_definitions import Numeric
 
 
-def _mean_radius(param, name):
+def _mean_radius(param: pybamm.ParameterValues, name: str) -> pybamm.Parameter:
     """Return the radius parameter ``name``, so the distribution follows its value."""
     if name not in param:
         raise KeyError(
@@ -16,35 +17,38 @@ def _mean_radius(param, name):
     return pybamm.Parameter(name)
 
 
+RadiiValue = pybamm.Symbol | Numeric | None
+
+
 def get_size_distribution_parameters(
-    param,
-    R_n_av=None,
-    R_n_av_prim=None,
-    R_n_av_sec=None,
-    R_p_av=None,
-    R_p_av_prim=None,
-    R_p_av_sec=None,
-    sd_n=0.3,
-    sd_n_prim=0.3,
-    sd_n_sec=0.3,
-    sd_p=0.3,
-    sd_p_prim=0.3,
-    sd_p_sec=0.3,
-    R_min_n=None,
-    R_min_n_prim=None,
-    R_min_n_sec=None,
-    R_min_p=None,
-    R_min_p_prim=None,
-    R_min_p_sec=None,
-    R_max_n=None,
-    R_max_n_prim=None,
-    R_max_n_sec=None,
-    R_max_p=None,
-    R_max_p_prim=None,
-    R_max_p_sec=None,
-    working_electrode="both",
-    composite="neither",
-):
+    param: pybamm.ParameterValues,
+    R_n_av: RadiiValue = None,
+    R_n_av_prim: RadiiValue = None,
+    R_n_av_sec: RadiiValue = None,
+    R_p_av: RadiiValue = None,
+    R_p_av_prim: RadiiValue = None,
+    R_p_av_sec: RadiiValue = None,
+    sd_n: float = 0.3,
+    sd_n_prim: float = 0.3,
+    sd_n_sec: float = 0.3,
+    sd_p: float = 0.3,
+    sd_p_prim: float = 0.3,
+    sd_p_sec: float = 0.3,
+    R_min_n: RadiiValue = None,
+    R_min_n_prim: RadiiValue = None,
+    R_min_n_sec: RadiiValue = None,
+    R_min_p: RadiiValue = None,
+    R_min_p_prim: RadiiValue = None,
+    R_min_p_sec: RadiiValue = None,
+    R_max_n: RadiiValue = None,
+    R_max_n_prim: RadiiValue = None,
+    R_max_n_sec: RadiiValue = None,
+    R_max_p: RadiiValue = None,
+    R_max_p_prim: RadiiValue = None,
+    R_max_p_sec: RadiiValue = None,
+    working_electrode: str = "both",
+    composite: str = "neither",
+) -> pybamm.ParameterValues:
     """
     A convenience method to add standard area-weighted particle-size distribution
     parameter values to a parameter set. A lognormal distribution is assumed for
@@ -106,10 +110,10 @@ def get_size_distribution_parameters(
             R_max_n_sec = R_max_n_sec or (1 + sd_n_sec * 5)
 
             # Area-weighted particle-size distribution
-            def f_a_dist_n_prim(R):
+            def f_a_dist_n_prim(R: pybamm.Symbol) -> pybamm.Symbol:
                 return lognormal(R, R_n_av_prim, sd_n_prim * R_n_av_prim)
 
-            def f_a_dist_n_sec(R):
+            def f_a_dist_n_sec(R: pybamm.Symbol) -> pybamm.Symbol:
                 return lognormal(R, R_n_av_sec, sd_n_sec * R_n_av_sec)
 
             param.update(
@@ -139,7 +143,7 @@ def get_size_distribution_parameters(
             R_max_n = R_max_n or (1 + sd_n * 5)
 
             # Area-weighted particle-size distribution
-            def f_a_dist_n(R):
+            def f_a_dist_n(R: pybamm.Symbol) -> pybamm.Symbol:
                 return lognormal(R, R_n_av, sd_n * R_n_av)
 
             param.update(
@@ -166,10 +170,10 @@ def get_size_distribution_parameters(
         R_max_p_sec = R_max_p_sec or (1 + sd_p_sec * 5)
 
         # Area-weighted particle-size distribution
-        def f_a_dist_p_prim(R):
+        def f_a_dist_p_prim(R: pybamm.Symbol) -> pybamm.Symbol:
             return lognormal(R, R_p_av_prim, sd_p_prim * R_p_av_prim)
 
-        def f_a_dist_p_sec(R):
+        def f_a_dist_p_sec(R: pybamm.Symbol) -> pybamm.Symbol:
             return lognormal(R, R_p_av_sec, sd_p_sec * R_p_av_sec)
 
         param.update(
@@ -202,7 +206,7 @@ def get_size_distribution_parameters(
         R_max_p = R_max_p or (1 + sd_p * 5)
 
         # Area-weighted particle-size distribution
-        def f_a_dist_p(R):
+        def f_a_dist_p(R: pybamm.Symbol) -> pybamm.Symbol:
             return lognormal(R, R_p_av, sd_p * R_p_av)
 
         param.update(
@@ -216,7 +220,11 @@ def get_size_distribution_parameters(
     return param
 
 
-def lognormal(x, x_av, sd):
+def lognormal(
+    x: pybamm.Symbol | Numeric,
+    x_av: pybamm.Symbol | Numeric,
+    sd: pybamm.Symbol | Numeric,
+) -> pybamm.Symbol:
     """
     A PyBaMM lognormal distribution for use with particle-size distribution models.
     The independent variable is x, range 0 < x < Inf, with mean x_av and standard
