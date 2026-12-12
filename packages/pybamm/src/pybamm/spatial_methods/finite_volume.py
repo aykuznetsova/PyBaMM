@@ -750,6 +750,11 @@ class FiniteVolume(pybamm.SpatialMethod):
             )
             dx = pybamm.Transpose(dx_sub_matrix) @ d_nodes
             sub_matrix = csr_matrix(([1.0], ([prim_pts - 1], [0])), shape=(prim_pts, 1))
+        else:
+            raise pybamm.DiscretisationError(
+                f"Cannot apply a delta function on side '{symbol.side}'; "
+                "expected 'left' or 'right'"
+            )
 
         # Calculate domain width, to make sure that the integral of the delta function
         # is the same as the integral of the child
